@@ -1,0 +1,52 @@
+[
+  {
+    "step": "draft from the basket",
+    "request": "POST /api/orders/draft",
+    "requestBody": {
+      "buyerId": "Guid_1",
+      "items": [
+        {
+          "id": "b1",
+          "productId": 12,
+          "productName": "Mug",
+          "unitPrice": 8.50,
+          "oldUnitPrice": 8.50,
+          "quantity": 2,
+          "pictureUrl": "12.webp"
+        },
+        {
+          "id": "b2",
+          "productId": 27,
+          "productName": "Hoodie",
+          "unitPrice": 39.95,
+          "oldUnitPrice": 44.95,
+          "quantity": 1,
+          "pictureUrl": "27.webp"
+        }
+      ]
+    },
+    "status": 200,
+    "response": {
+      "orderItems": [
+        {
+          "productId": 12,
+          "productName": "Mug",
+          "unitPrice": 8.50,
+          "discount": 0,
+          "units": 2,
+          "pictureUrl": "12.webp"
+        },
+        {
+          "productId": 27,
+          "productName": "Hoodie",
+          "unitPrice": 39.95,
+          "discount": 0,
+          "units": 1,
+          "pictureUrl": "27.webp"
+        }
+      ],
+      "total": 56.95
+    },
+    "published": []
+  }
+]

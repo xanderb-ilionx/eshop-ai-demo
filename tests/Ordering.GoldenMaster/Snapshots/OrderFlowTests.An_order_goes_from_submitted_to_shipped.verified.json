@@ -1,0 +1,222 @@
+[
+  {
+    "step": "place the order",
+    "request": "POST /api/orders",
+    "requestBody": {
+      "userId": "Guid_1",
+      "userName": "alice",
+      "city": "Utrecht",
+      "street": "Oudegracht 1",
+      "state": "Utrecht",
+      "country": "NL",
+      "zipCode": "3511 AA",
+      "paymentToken": "pm_test_123",
+      "buyer": "alice",
+      "items": [
+        {
+          "id": "b1",
+          "productId": 12,
+          "productName": "Mug",
+          "unitPrice": 8.50,
+          "oldUnitPrice": 8.50,
+          "quantity": 2,
+          "pictureUrl": "12.webp"
+        },
+        {
+          "id": "b2",
+          "productId": 27,
+          "productName": "Hoodie",
+          "unitPrice": 39.95,
+          "oldUnitPrice": 44.95,
+          "quantity": 1,
+          "pictureUrl": "27.webp"
+        }
+      ]
+    },
+    "status": 200,
+    "response": null,
+    "published": [
+      {
+        "type": "OrderStartedIntegrationEvent",
+        "event": {
+          "userId": "Guid_1",
+          "id": "Guid_2",
+          "creationDate": "{clock}"
+        }
+      },
+      {
+        "type": "OrderStatusChangedToSubmittedIntegrationEvent",
+        "event": {
+          "orderId": 1,
+          "orderStatus": "Submitted",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "id": "Guid_3",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
+  },
+  {
+    "step": "list my orders",
+    "request": "GET /api/orders",
+    "requestBody": null,
+    "status": 200,
+    "response": [
+      {
+        "orderNumber": 1,
+        "date": "{clock}",
+        "status": "Submitted",
+        "total": 56.95
+      }
+    ],
+    "published": []
+  },
+  {
+    "step": "grace period ends",
+    "delivered": {
+      "type": "GracePeriodConfirmedIntegrationEvent",
+      "event": {
+        "orderId": 1,
+        "id": "Guid_4",
+        "creationDate": "{clock}"
+      }
+    },
+    "published": [
+      {
+        "type": "OrderStatusChangedToAwaitingValidationIntegrationEvent",
+        "event": {
+          "orderId": 1,
+          "orderStatus": "AwaitingValidation",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "orderStockItems": [
+            {
+              "productId": 12,
+              "units": 2
+            },
+            {
+              "productId": 27,
+              "units": 1
+            }
+          ],
+          "id": "Guid_5",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
+  },
+  {
+    "step": "stock is confirmed",
+    "delivered": {
+      "type": "OrderStockConfirmedIntegrationEvent",
+      "event": {
+        "orderId": 1,
+        "id": "Guid_6",
+        "creationDate": "{clock}"
+      }
+    },
+    "published": [
+      {
+        "type": "OrderStatusChangedToStockConfirmedIntegrationEvent",
+        "event": {
+          "orderId": 1,
+          "orderStatus": "StockConfirmed",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "id": "Guid_7",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
+  },
+  {
+    "step": "payment succeeds",
+    "delivered": {
+      "type": "OrderPaymentSucceededIntegrationEvent",
+      "event": {
+        "orderId": 1,
+        "id": "Guid_8",
+        "creationDate": "{clock}"
+      }
+    },
+    "published": [
+      {
+        "type": "OrderStatusChangedToPaidIntegrationEvent",
+        "event": {
+          "orderId": 1,
+          "orderStatus": "Paid",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "orderStockItems": [
+            {
+              "productId": 12,
+              "units": 2
+            },
+            {
+              "productId": 27,
+              "units": 1
+            }
+          ],
+          "id": "Guid_9",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
+  },
+  {
+    "step": "ship the order",
+    "request": "PUT /api/orders/ship",
+    "requestBody": {
+      "orderNumber": 1
+    },
+    "status": 200,
+    "response": null,
+    "published": [
+      {
+        "type": "OrderStatusChangedToShippedIntegrationEvent",
+        "event": {
+          "orderId": 1,
+          "orderStatus": "Shipped",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "id": "Guid_10",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
+  },
+  {
+    "step": "get the order",
+    "request": "GET /api/orders/1",
+    "requestBody": null,
+    "status": 200,
+    "response": {
+      "orderNumber": 1,
+      "date": "{clock}",
+      "status": "Shipped",
+      "description": "The order was shipped.",
+      "street": "Oudegracht 1",
+      "city": "Utrecht",
+      "state": "Utrecht",
+      "zipcode": "3511 AA",
+      "country": "NL",
+      "orderItems": [
+        {
+          "productName": "Mug",
+          "units": 2,
+          "unitPrice": 8.5,
+          "pictureUrl": "12.webp"
+        },
+        {
+          "productName": "Hoodie",
+          "units": 1,
+          "unitPrice": 39.95,
+          "pictureUrl": "27.webp"
+        }
+      ],
+      "total": 56.95
+    },
+    "published": []
+  }
+]
