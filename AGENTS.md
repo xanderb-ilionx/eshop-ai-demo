@@ -31,5 +31,7 @@ upstream code we do not change unless a task says so. Team conventions and facts
 1. `dotnet build src/Ordering.API/Ordering.API.csproj` succeeds with no warnings.
 2. `dotnet test --project tests/Ordering.UnitTests` is green, with a test that fails without your change.
 3. If you changed an endpoint or persistence: `dotnet test --project tests/Ordering.FunctionalTests` (Docker must run).
+4. `dotnet test --project tests/Ordering.GoldenMaster` (Docker must run) is green. It records current behaviour; if a snapshot
+   changes, the `.received.json` diff is a behaviour change: make it only when the task asks for it, and say why.
 
 Report what you ran and its result. Do not claim a check passed that you did not run.
