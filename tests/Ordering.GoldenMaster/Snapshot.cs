@@ -23,7 +23,9 @@ public static partial class Snapshot
             return;
         }
 
-        File.WriteAllText(received, actual);
+        // Same line endings as the approved file (a checkout may have CRLF), so a plain diff shows only real changes.
+        var verifiedUsesCrLf = File.Exists(verified) && File.ReadAllText(verified).Contains("\r\n", StringComparison.Ordinal);
+        File.WriteAllText(received, verifiedUsesCrLf ? actual.Replace("\n", "\r\n", StringComparison.Ordinal) : actual);
         Assert.Fail(File.Exists(verified)
             ? $"Behaviour changed: compare {received} with {verified}. If the change is intended, explain it and rename the received file."
             : $"No snapshot yet: review {received} and rename it to {Path.GetFileName(verified)}.");

@@ -26,6 +26,7 @@ Demo team for the dev-ai-toolkit: a fork of dotnet/eShop in which the team owns 
 - Messaging: eShop's own event bus abstraction (`src/EventBus`) on RabbitMQ (`src/EventBusRabbitMQ`); integration
   events go through the integration event log (`src/IntegrationEventLogEF`), saved with the order and published after
   the commit.
+- Specs: OpenSpec in `openspec/` (current behaviour in `specs/ordering/`, proposed changes in `changes/`).
 - Reference implementation: the existing order commands (`CreateOrderCommand`, `CancelOrderCommand`,
   `ShipOrderCommand`) and their handlers.
 
@@ -38,6 +39,9 @@ Demo team for the dev-ai-toolkit: a fork of dotnet/eShop in which the team owns 
 - Build: `dotnet build src/Ordering.API/Ordering.API.csproj` (warnings are errors).
 - Unit tests: `dotnet test --project tests/Ordering.UnitTests`
 - API tests: `dotnet test --project tests/Ordering.FunctionalTests` (Docker or Podman must run).
+- Architecture tests: `dotnet test --project tests/Ordering.ArchTests`.
+- Golden master: `dotnet test --project tests/Ordering.GoldenMaster` (Docker or Podman must run); snapshots in
+  `tests/Ordering.GoldenMaster/Snapshots/`, a changed snapshot is a behaviour change.
 - Whole solution as CI runs it: `dotnet build eShop.Web.slnf` and `dotnet test --solution eShop.Web.slnf`.
 
 ## Quality gates
