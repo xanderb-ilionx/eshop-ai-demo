@@ -5,9 +5,18 @@
         "source": "github",
         "repo": "microsoft/aspire-skills"
       }
+    },
+    "dev-ai-toolkit": {
+      "source": {
+        "source": "github",
+        "repo": "xanderb-ilionx/dev-ai-toolkit"
+      }
     }
   },
   "enabledPlugins": {
-    "aspire@aspire-skills": true
+    "aspire@aspire-skills": true,
+    "dev-core@dev-ai-toolkit": true,
+    "dotnet-architecture@dev-ai-toolkit": true,
+    "delivery@dev-ai-toolkit": true
   }
 }

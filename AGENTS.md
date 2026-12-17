@@ -1,0 +1,35 @@
+# AGENTS.md
+
+A map for coding agents working on this fork of eShop. The team owns the **Ordering** service; other services are
+upstream code we do not change unless a task says so. Team conventions and facts: `.ai-toolkit/profile.md`.
+
+## Where things are
+
+| What | Where |
+| --- | --- |
+| Order and buyer aggregates, domain events, domain exceptions | `src/Ordering.Domain/` |
+| Commands, queries, domain event handlers, integration events, validators | `src/Ordering.API/Application/` |
+| Minimal API endpoints | `src/Ordering.API/Apis/OrdersApi.cs` |
+| EF Core context, entity configurations, repositories | `src/Ordering.Infrastructure/` |
+| Background process that moves orders on (grace period) | `src/OrderProcessor/` |
+| Unit tests (MSTest, NSubstitute) | `tests/Ordering.UnitTests/` |
+| API tests (xUnit v3, Aspire, needs Docker) | `tests/Ordering.FunctionalTests/` |
+| Local orchestration (Postgres, RabbitMQ, all services) | `src/eShop.AppHost/` |
+
+## Rules that are easy to get wrong
+
+- Business rules live in the aggregates (`Order`, `Buyer`). Handlers call aggregate methods; they never set
+  `OrderStatus` or other state directly.
+- An order moves Submitted → AwaitingValidation → StockConfirmed → Paid → Shipped. It can be cancelled until it is
+  paid. A status change that is not allowed throws `OrderingDomainException`.
+- Status changes raise a domain event; other services learn about them through integration events saved in the
+  integration event log (same transaction as the order) and published after the commit.
+- Warnings are errors (`Directory.Build.props`). Fix the warning; do not suppress it.
+
+## Done means
+
+1. `dotnet build src/Ordering.API/Ordering.API.csproj` succeeds with no warnings.
+2. `dotnet test --project tests/Ordering.UnitTests` is green, with a test that fails without your change.
+3. If you changed an endpoint or persistence: `dotnet test --project tests/Ordering.FunctionalTests` (Docker must run).
+
+Report what you ran and its result. Do not claim a check passed that you did not run.

@@ -1,0 +1,45 @@
+# Profile: eShop Ordering team (demo)
+
+Demo team for the dev-ai-toolkit: a fork of dotnet/eShop in which the team owns the Ordering service.
+
+## Organisation
+
+- Name: eShop demo team (fictional).
+- Language: English for code, commits, PRs, docs and chat.
+
+## Work tracking
+
+- System: GitHub Issues in `xanderb-ilionx/eshop-ai-demo`; link a PR with `Closes #<number>`.
+
+## Repository
+
+- Layout: `src/` (services), `tests/` (test projects), `e2e/` (Playwright).
+- Default branch: `main`, trunk based. Branches: `feature/<issue>-<slug>`, `fix/<issue>-<slug>`.
+- Commit convention: gitmoji + Conventional Commits, `<gitmoji> <type>(<scope>): <description>`.
+- Upstream: dotnet/eShop. Keep changes outside Ordering minimal so upstream merges stay easy.
+
+## Architecture
+
+- Style: DDD with aggregates in `Ordering.Domain`, CQRS with MediatR in `Ordering.API/Application`, EF Core
+  (PostgreSQL) in `Ordering.Infrastructure`, minimal APIs.
+- Layers: `Ordering.Domain` → `Ordering.Infrastructure` → `Ordering.API`; the domain references no other project.
+- Messaging: eShop's own event bus abstraction (`src/EventBus`) on RabbitMQ (`src/EventBusRabbitMQ`); integration
+  events go through the integration event log (`src/IntegrationEventLogEF`), saved with the order and published after
+  the commit.
+- Reference implementation: the existing order commands (`CreateOrderCommand`, `CancelOrderCommand`,
+  `ShipOrderCommand`) and their handlers.
+
+## Model source
+
+- Tool: none; the domain model is the code in `src/Ordering.Domain`.
+
+## Build and test
+
+- Build: `dotnet build src/Ordering.API/Ordering.API.csproj` (warnings are errors).
+- Unit tests: `dotnet test --project tests/Ordering.UnitTests`
+- API tests: `dotnet test --project tests/Ordering.FunctionalTests` (Docker or Podman must run).
+- Whole solution as CI runs it: `dotnet build eShop.Web.slnf` and `dotnet test --solution eShop.Web.slnf`.
+
+## Quality gates
+
+- CI: the upstream workflows `pr-validation.yml` and `verify.yml` must be green.
