@@ -1,0 +1,8 @@
+# OpenSpec configuration for the eShop AI demo. Specs describe Ordering's observable behaviour; the golden master
+# (tests/Ordering.GoldenMaster) is the executable check of openspec/specs/ordering/spec.md.
+context: |
+  Ordering service of eShop: ASP.NET Core minimal API, MediatR commands, EF Core on PostgreSQL,
+  integration events through an outbox (IntegrationEventLogEF) to an event bus.
+rules:
+  tasks:
+    - Every behaviour change updates the golden master snapshot in the same commit, with the reason.

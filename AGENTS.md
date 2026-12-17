@@ -14,6 +14,9 @@ upstream code we do not change unless a task says so. Team conventions and facts
 | Background process that moves orders on (grace period) | `src/OrderProcessor/` |
 | Unit tests (MSTest, NSubstitute) | `tests/Ordering.UnitTests/` |
 | API tests (xUnit v3, Aspire, needs Docker) | `tests/Ordering.FunctionalTests/` |
+| Golden master: recorded API responses and integration events per scenario | `tests/Ordering.GoldenMaster/` |
+| Architecture rules (layers, who may use the event bus) | `tests/Ordering.ArchTests/` |
+| Spec of current behaviour; proposed changes with tasks | `openspec/specs/ordering/`, `openspec/changes/` |
 | Local orchestration (Postgres, RabbitMQ, all services) | `src/eShop.AppHost/` |
 
 ## Rules that are easy to get wrong
@@ -24,14 +27,17 @@ upstream code we do not change unless a task says so. Team conventions and facts
   paid. A status change that is not allowed throws `OrderingDomainException`.
 - Status changes raise a domain event; other services learn about them through integration events saved in the
   integration event log (same transaction as the order) and published after the commit.
+- Publish integration events through `IOrderingIntegrationEventService`, never `IEventBus` directly.
+- Working on a change in `openspec/changes/<id>/`: follow its `tasks.md` and tick tasks off as you finish them.
 - Warnings are errors (`Directory.Build.props`). Fix the warning; do not suppress it.
 
 ## Done means
 
 1. `dotnet build src/Ordering.API/Ordering.API.csproj` succeeds with no warnings.
 2. `dotnet test --project tests/Ordering.UnitTests` is green, with a test that fails without your change.
-3. If you changed an endpoint or persistence: `dotnet test --project tests/Ordering.FunctionalTests` (Docker must run).
-4. `dotnet test --project tests/Ordering.GoldenMaster` (Docker must run) is green. It records current behaviour; if a snapshot
+3. `dotnet test --project tests/Ordering.ArchTests` is green.
+4. If you changed an endpoint or persistence: `dotnet test --project tests/Ordering.FunctionalTests` (Docker must run).
+5. `dotnet test --project tests/Ordering.GoldenMaster` (Docker must run) is green. It records current behaviour; if a snapshot
    changes, the `.received.json` diff is a behaviour change: make it only when the task asks for it, and say why.
 
 Report what you ran and its result. Do not claim a check passed that you did not run.
