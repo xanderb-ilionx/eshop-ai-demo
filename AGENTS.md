@@ -18,6 +18,7 @@ upstream code we do not change unless a task says so. Team conventions and facts
 | Architecture rules (layers, who may use the event bus) | `tests/Ordering.ArchTests/` |
 | Spec of current behaviour; proposed changes with tasks | `openspec/specs/ordering/`, `openspec/changes/` |
 | Local orchestration (Postgres, RabbitMQ, all services) | `src/eShop.AppHost/` |
+| Sensors in CI, report only: mutation score of the domain tests, duplication | `.github/workflows/sensors.yml` |
 
 ## Rules that are easy to get wrong
 
