@@ -47,7 +47,7 @@ jobs:
         if: always()
         run: |
           report=$(find "$RUNNER_TEMP/stryker" -name '*.md' | head -n 1)
-          if [ -n "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; else echo "No Stryker report." >> "$GITHUB_STEP_SUMMARY"; fi
+          if [ -n "$report" ]; then cat "$report"; else echo "No Stryker report."; fi | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -142,4 +142,4 @@ jobs:
               | jq -r '.components[] | select((.measures[0].value // "0") != "0") | "- `\(.path)`: \(.measures[0].value) lines"'
             echo
             echo "Report only: this check never blocks a merge."
-          } >> "$GITHUB_STEP_SUMMARY"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
