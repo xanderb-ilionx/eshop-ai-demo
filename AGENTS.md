@@ -25,7 +25,7 @@ upstream code we do not change unless a task says so. Team conventions and facts
 - Business rules live in the aggregates (`Order`, `Buyer`). Handlers call aggregate methods; they never set
   `OrderStatus` or other state directly.
 - An order moves Submitted → AwaitingValidation → StockConfirmed → Paid → Shipped. It can be cancelled until it is
-  paid. A status change that is not allowed throws `OrderingDomainException`.
+  shipped; a customer who cancels a Paid order gets a refund request. A status change that is not allowed throws `OrderingDomainException`.
 - Status changes raise a domain event; other services learn about them through integration events saved in the
   integration event log (same transaction as the order) and published after the commit.
 - Publish integration events through `IOrderingIntegrationEventService`, never `IEventBus` directly.
