@@ -22,7 +22,7 @@ golden master, and a person accepts that snapshot.
     `Cancel order failed to process.`, the order stays Shipped and no event is published
   - **AC-1.2.4** GIVEN a Paid order that was cancelled WHEN the client cancels it again, with the same or with a new
     `x-requestid`, THEN no second refund is requested
-- [ ] 1.3 Request one refund when two cancellations arrive at the same time
+- [x] 1.3 Request one refund when two cancellations arrive at the same time
   - **AC-1.3.1** GIVEN a Paid order WHEN two `PUT /api/orders/cancel` requests with different `x-requestid` values are
     handled at the same time THEN the order is Cancelled and exactly one `OrderRefundRequestedIntegrationEvent` is published
 - [ ] 1.4 Keep a Paid order when a payment failure arrives late

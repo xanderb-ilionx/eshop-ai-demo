@@ -18,7 +18,8 @@ public class CancelOrderCommandHandler : IRequestHandler<CancelOrderCommand, boo
     /// <returns></returns>
     public async Task<bool> Handle(CancelOrderCommand command, CancellationToken cancellationToken)
     {
-        var orderToUpdate = await _orderRepository.GetAsync(command.OrderNumber);
+        // Locked, so two cancels of a Paid order at the same time cannot both see it Paid and both request a refund.
+        var orderToUpdate = await _orderRepository.GetForUpdateAsync(command.OrderNumber);
         if (orderToUpdate == null)
         {
             return false;
