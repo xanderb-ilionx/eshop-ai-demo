@@ -29,7 +29,8 @@ upstream code we do not change unless a task says so. Team conventions and facts
 - Status changes raise a domain event; other services learn about them through integration events saved in the
   integration event log (same transaction as the order) and published after the commit.
 - Publish integration events through `IOrderingIntegrationEventService`, never `IEventBus` directly.
-- Working on a change in `openspec/changes/<id>/`: follow its `tasks.md` and tick tasks off as you finish them.
+- Working on a change in `openspec/changes/<id>/`: follow its `tasks.md` and tick tasks off as you finish them. The
+  `AC-` lines under a task are the contract: tick a task when they hold, and never change them. If one is wrong, say so.
 - Warnings are errors (`Directory.Build.props`). Fix the warning; do not suppress it.
 
 ## Done means
@@ -39,6 +40,7 @@ upstream code we do not change unless a task says so. Team conventions and facts
 3. `dotnet test --project tests/Ordering.ArchTests` is green.
 4. If you changed an endpoint or persistence: `dotnet test --project tests/Ordering.FunctionalTests` (Docker must run).
 5. `dotnet test --project tests/Ordering.GoldenMaster` (Docker must run) is green. It records current behaviour; if a snapshot
-   changes, the `.received.json` diff is a behaviour change: make it only when the task asks for it, and say why.
+   changes, the `.received.json` diff is a behaviour change: make it only when the task asks for it, and say why. Leave the
+   `.received.json` file; a person reviews it and accepts the snapshot.
 
 Report what you ran and its result. Do not claim a check passed that you did not run.
