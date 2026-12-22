@@ -174,6 +174,26 @@ Describe 'ralph.ps1' {
         $r.Calls | Should -Be 0
     }
 
+    It 'keeps the short path of a mapped drive' -Skip:(-not $IsWindows) {
+        $letter = 'Z', 'Y', 'X', 'W', 'V' | Where-Object { -not (Test-Path "${_}:\") } | Select-Object -First 1
+        subst "${letter}:" $script:repo
+        $real = $script:repo
+        try {
+            $script:repo = "${letter}:\"
+            $r = Invoke-Ralph 'Set-Content src/dir.txt (Get-Location).Path; tick 1.1' '-MaxIterations 1'
+            $r.Summary.log[0].passed | Should -BeTrue -Because $r.Out
+            Get-Content (Join-Path $real 'src/dir.txt') | Should -BeLike "${letter}:*"
+        }
+        finally { $script:repo = $real; subst "${letter}:" /d }
+    }
+
+    It 'runs from a subfolder' {
+        Push-Location (Join-Path $script:repo 'src')
+        try { $out = pwsh -NoProfile -File $script:ralph -Change demo -DryRun | Out-String } finally { Pop-Location }
+        $LASTEXITCODE | Should -Be 0
+        $out | Should -Match '1\.1 First'
+    }
+
     It 'starts nothing with -DryRun' {
         $r = Invoke-Ralph 'tick 1.1' '-DryRun'
         $r.Code | Should -Be 0
