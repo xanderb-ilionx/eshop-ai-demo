@@ -1,0 +1,28 @@
+name: Scripts
+
+# Tests of the PowerShell scripts, with a fake agent: no model is called.
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - '.github/workflows/scripts.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scripts-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  pester:
+    name: Pester
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Run Pester
+        shell: pwsh
+        run: Invoke-Pester scripts/tests -Output Detailed -CI
