@@ -1,0 +1,145 @@
+name: Sensors
+
+# Report-only sensors for the Ordering service: the mutation score of the domain
+# tests (Stryker.NET) and code duplication (SonarQube Community in a throwaway
+# container). Neither job blocks a merge: branch protection requires only
+# `verify` (verify.yml). Each job writes its numbers to the run summary.
+on:
+  pull_request:
+    paths:
+      - 'src/Ordering.*/**'
+      - 'tests/Ordering.*/**'
+      - '.github/workflows/sensors.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sensors-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  mutation:
+    name: Mutation score (Ordering.Domain)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Setup .NET (global.json)
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - name: Install Stryker.NET
+        run: dotnet tool install --global dotnet-stryker --version 5.2.0
+      - name: Run Stryker.NET
+        working-directory: tests/Ordering.UnitTests
+        # --break-at 0: the score is reported, never enforced.
+        run: >
+          dotnet stryker --project Ordering.Domain.csproj --test-runner mtp
+          --reporter json --reporter html --reporter markdown --reporter progress
+          --break-at 0 --skip-version-check --output "$RUNNER_TEMP/stryker"
+      - name: Write the summary
+        if: always()
+        run: |
+          report=$(find "$RUNNER_TEMP/stryker" -name '*.md' | head -n 1)
+          if [ -n "$report" ]; then cat "$report"; else echo "No Stryker report."; fi | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: stryker-report
+          path: ${{ runner.temp }}/stryker/**/reports/
+          if-no-files-found: ignore
+
+  duplication:
+    name: Duplication (SonarQube)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SONAR_HOST: http://localhost:9000
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup .NET (global.json)
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+      - name: Start SonarQube
+        run: |
+          docker run -d --name sonarqube -p 9000:9000 \
+            -e SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true \
+            sonarqube:26.12.0.136340-community
+          dotnet tool install --global dotnet-sonarscanner --version 12.2.0
+          for _ in $(seq 1 90); do
+            status=$(curl -s "$SONAR_HOST/api/system/status" | jq -r '.status' 2>/dev/null || true)
+            [ "$status" = "UP" ] && break
+            sleep 5
+          done
+          [ "$status" = "UP" ] || { docker logs sonarqube | tail -n 50; exit 1; }
+      - name: Create a token on the throwaway server
+        run: |
+          # The server lives only for this job; the password and token are random and masked.
+          password="$(openssl rand -hex 16)Aa1!"
+          echo "::add-mask::$password"
+          curl -sf -u admin:admin -X POST "$SONAR_HOST/api/users/change_password" \
+            --data-urlencode login=admin --data-urlencode previousPassword=admin --data-urlencode "password=$password"
+          token=$(curl -sf -u "admin:$password" -X POST "$SONAR_HOST/api/user_tokens/generate" -d name=ci | jq -r '.token')
+          echo "::add-mask::$token"
+          echo "SONAR_TOKEN=$token" >> "$GITHUB_ENV"
+      - name: Analyse
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          analyse() { # $1 = project key, $2 = source folder
+            (
+              cd "$2"
+              dotnet sonarscanner begin /k:"$1" /d:sonar.host.url="$SONAR_HOST" /d:sonar.token="$SONAR_TOKEN" \
+                /d:sonar.scm.disabled=true /d:sonar.inclusions="src/Ordering.*/**/*.cs" \
+                /d:sonar.exclusions="**/Migrations/**"
+              # Sonar's analyzers add warnings; this build is for analysis only, the real build runs in verify.yml.
+              dotnet build src/Ordering.API/Ordering.API.csproj --no-incremental -p:TreatWarningsAsErrors=false
+              dotnet sonarscanner end /d:sonar.token="$SONAR_TOKEN"
+              task=$(grep '^ceTaskId=' .sonarqube/out/.sonar/report-task.txt | cut -d= -f2)
+              for _ in $(seq 1 60); do
+                state=$(curl -sf -u "$SONAR_TOKEN:" "$SONAR_HOST/api/ce/task?id=$task" | jq -r '.task.status')
+                case "$state" in SUCCESS) break ;; FAILED|CANCELED) exit 1 ;; esac
+                sleep 5
+              done
+            )
+          }
+          analyse head "$GITHUB_WORKSPACE"
+          if [ -n "$BASE_SHA" ]; then
+            git worktree add "$RUNNER_TEMP/base" "$BASE_SHA"
+            analyse base "$RUNNER_TEMP/base"
+          fi
+      - name: Write the summary
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          metrics=duplicated_lines_density,duplicated_lines,duplicated_blocks,ncloc
+          measure() { # $1 = project key, $2 = metric
+            curl -sf -u "$SONAR_TOKEN:" "$SONAR_HOST/api/measures/component?component=$1&metricKeys=$metrics" \
+              | jq -r --arg m "$2" '(.component.measures[] | select(.metric == $m) | .value) // "0"'
+          }
+          {
+            echo "## Duplication in Ordering (SonarQube)"
+            echo
+            echo "| | Duplicated lines | Duplicated blocks | Lines of code |"
+            echo "| --- | --- | --- | --- |"
+            echo "| This change | $(measure head duplicated_lines_density)% ($(measure head duplicated_lines)) | $(measure head duplicated_blocks) | $(measure head ncloc) |"
+            if [ -n "$BASE_SHA" ]; then
+              echo "| Base branch | $(measure base duplicated_lines_density)% ($(measure base duplicated_lines)) | $(measure base duplicated_blocks) | $(measure base ncloc) |"
+            fi
+            echo
+            echo "Files with the most duplicated lines in this change:"
+            echo
+            curl -sf -u "$SONAR_TOKEN:" "$SONAR_HOST/api/measures/component_tree?component=head&qualifiers=FIL&metricKeys=duplicated_lines&s=metric&metricSort=duplicated_lines&asc=false&metricSortFilter=withMeasuresOnly&ps=10" \
+              | jq -r '.components[] | select((.measures[0].value // "0") != "0") | "- `\(.path)`: \(.measures[0].value) lines"'
+            echo
+            echo "Report only: this check never blocks a merge."
+          } | tee -a "$GITHUB_STEP_SUMMARY"
