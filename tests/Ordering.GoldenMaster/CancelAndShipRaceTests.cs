@@ -38,6 +38,7 @@ public sealed class CancelAndShipRaceTests(PostgresFixture postgres)
         using var shipResponse = await ship;
 
         var cancelled = cancelResponse.StatusCode == HttpStatusCode.OK;
+        Assert.Equal(cancelled ? HttpStatusCode.OK : HttpStatusCode.InternalServerError, cancelResponse.StatusCode);
         Assert.Equal(cancelled ? HttpStatusCode.InternalServerError : HttpStatusCode.OK, shipResponse.StatusCode);
         Assert.Equal(cancelled ? "Cancelled" : "Shipped", await StatusOfOrder1Async(client));
         var published = app.Events.TakePublished();
