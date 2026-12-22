@@ -5,7 +5,7 @@ golden master, and a person accepts that snapshot.
 
 ## 1. Ordering
 
-- [ ] 1.1 Publish a refund request when a refund domain event is raised (nothing raises it yet)
+- [x] 1.1 Publish a refund request when a refund domain event is raised (nothing raises it yet)
   - **AC-1.1.1** GIVEN an order with total 56.95 WHEN its refund domain event is handled THEN exactly one
     `OrderRefundRequestedIntegrationEvent` is saved, with the order id, the buyer's identity guid and amount 56.95
   - **AC-1.1.2** GIVEN the refund domain event WHEN it is handled THEN the integration event goes to the integration event
