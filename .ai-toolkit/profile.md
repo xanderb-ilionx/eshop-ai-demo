@@ -44,6 +44,12 @@ Demo team for the dev-ai-toolkit: a fork of dotnet/eShop in which the team owns 
   `tests/Ordering.GoldenMaster/Snapshots/`, a changed snapshot is a behaviour change.
 - Whole solution as CI runs it: `dotnet build eShop.Web.slnf` and `dotnet test --solution eShop.Web.slnf`.
 
+## AI models
+
+- Writer: the session model.
+- Independent reviewer: a model of another family than the writer. When Claude writes, a GPT model through GitHub Copilot CLI
+  reviews against the `AC-` lines in `tasks.md`. A person reads its findings; it does not block a merge.
+
 ## Quality gates
 
 - CI: the upstream workflows `pr-validation.yml` and `verify.yml` must be green.

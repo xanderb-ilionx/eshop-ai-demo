@@ -5,4 +5,7 @@ context: |
   integration events through an outbox (IntegrationEventLogEF) to an event bus.
 rules:
   tasks:
-    - Every behaviour change updates the golden master snapshot in the same commit, with the reason.
+    - Put acceptance criteria under each task as **AC-<task>.<n>** GIVEN ... WHEN ... THEN ..., one observable result each, with exact values. Also say what must not happen.
+    - Every task can end with the build and all tests green on its own. A test and the change that makes it pass are one task.
+    - A person agrees with the criteria before the work starts. The writer of the code does not change them.
+    - A behaviour change gets a new golden master snapshot in the same pull request, with the reason. A person accepts it, not the agent.
