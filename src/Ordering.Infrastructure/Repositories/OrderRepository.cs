@@ -31,6 +31,22 @@ public class OrderRepository
         return order;
     }
 
+    public async Task<Order> GetForUpdateAsync(int orderId)
+    {
+        // FOR UPDATE holds the row lock until the transaction that the command runs in commits or rolls back.
+        var order = await _context.Orders
+            .FromSql($"SELECT * FROM ordering.orders WHERE \"Id\" = {orderId} FOR UPDATE")
+            .SingleOrDefaultAsync();
+
+        if (order != null)
+        {
+            await _context.Entry(order)
+                .Collection(i => i.OrderItems).LoadAsync();
+        }
+
+        return order;
+    }
+
     public void Update(Order order)
     {
         _context.Entry(order).State = EntityState.Modified;

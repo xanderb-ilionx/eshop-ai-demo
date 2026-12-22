@@ -18,7 +18,8 @@ public class ShipOrderCommandHandler : IRequestHandler<ShipOrderCommand, bool>
     /// <returns></returns>
     public async Task<bool> Handle(ShipOrderCommand command, CancellationToken cancellationToken)
     {
-        var orderToUpdate = await _orderRepository.GetAsync(command.OrderNumber);
+        // Locked like a cancel, so a cancel at the same time cannot refund an order that ships.
+        var orderToUpdate = await _orderRepository.GetForUpdateAsync(command.OrderNumber);
         if (orderToUpdate == null)
         {
             return false;

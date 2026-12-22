@@ -26,7 +26,17 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
         {
             if (_dbContext.HasActiveTransaction)
             {
-                return await next();
+                try
+                {
+                    return await next();
+                }
+                catch
+                {
+                    // The outer command (an IdentifiedCommand) turns this exception into a failed result. Roll back
+                    // here, so it cannot commit what this command left half done, such as a cancel without its refund.
+                    _dbContext.RollbackTransaction();
+                    throw;
+                }
             }
 
             var strategy = _dbContext.Database.CreateExecutionStrategy();
@@ -41,6 +51,12 @@ public class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TReque
                     _logger.LogInformation("Begin transaction {TransactionId} for {CommandName} ({@Command})", transaction.TransactionId, typeName, request);
 
                     response = await next();
+
+                    if (!_dbContext.HasActiveTransaction)
+                    {
+                        _logger.LogWarning("Transaction {TransactionId} for {CommandName} was rolled back", transaction.TransactionId, typeName);
+                        return;
+                    }
 
                     _logger.LogInformation("Commit transaction {TransactionId} for {CommandName}", transaction.TransactionId, typeName);
 

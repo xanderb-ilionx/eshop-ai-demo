@@ -235,15 +235,31 @@
     "requestBody": {
       "orderNumber": 2
     },
-    "status": 500,
-    "response": {
-      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
-      "title": "Internal Server Error",
-      "status": 500,
-      "detail": "Cancel order failed to process.",
-      "traceId": "{scrubbed}"
-    },
-    "published": []
+    "status": 200,
+    "response": null,
+    "published": [
+      {
+        "type": "OrderStatusChangedToCancelledIntegrationEvent",
+        "event": {
+          "orderId": 2,
+          "orderStatus": "Cancelled",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "id": "Guid_13",
+          "creationDate": "{clock}"
+        }
+      },
+      {
+        "type": "OrderRefundRequestedIntegrationEvent",
+        "event": {
+          "orderId": 2,
+          "buyerIdentityGuid": "Guid_1",
+          "amount": 56.95,
+          "id": "Guid_14",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
   },
   {
     "step": "ship order 2",
@@ -251,21 +267,15 @@
     "requestBody": {
       "orderNumber": 2
     },
-    "status": 200,
-    "response": null,
-    "published": [
-      {
-        "type": "OrderStatusChangedToShippedIntegrationEvent",
-        "event": {
-          "orderId": 2,
-          "orderStatus": "Shipped",
-          "buyerName": "alice",
-          "buyerIdentityGuid": "Guid_1",
-          "id": "Guid_13",
-          "creationDate": "{clock}"
-        }
-      }
-    ]
+    "status": 500,
+    "response": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+      "title": "Internal Server Error",
+      "status": 500,
+      "detail": "Ship order failed to process.",
+      "traceId": "{scrubbed}"
+    },
+    "published": []
   },
   {
     "step": "cancel order 2 after shipping",
@@ -273,15 +283,21 @@
     "requestBody": {
       "orderNumber": 2
     },
-    "status": 500,
-    "response": {
-      "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
-      "title": "Internal Server Error",
-      "status": 500,
-      "detail": "Cancel order failed to process.",
-      "traceId": "{scrubbed}"
-    },
-    "published": []
+    "status": 200,
+    "response": null,
+    "published": [
+      {
+        "type": "OrderStatusChangedToCancelledIntegrationEvent",
+        "event": {
+          "orderId": 2,
+          "orderStatus": "Cancelled",
+          "buyerName": "alice",
+          "buyerIdentityGuid": "Guid_1",
+          "id": "Guid_15",
+          "creationDate": "{clock}"
+        }
+      }
+    ]
   },
   {
     "step": "list my orders",
@@ -298,7 +314,7 @@
       {
         "orderNumber": 2,
         "date": "{clock}",
-        "status": "Shipped",
+        "status": "Cancelled",
         "total": 56.95
       }
     ],

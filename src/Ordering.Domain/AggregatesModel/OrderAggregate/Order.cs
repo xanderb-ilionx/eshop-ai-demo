@@ -139,15 +139,33 @@ public class Order
 
     public void SetCancelledStatus()
     {
-        if (OrderStatus == OrderStatus.Paid ||
-            OrderStatus == OrderStatus.Shipped)
+        if (OrderStatus == OrderStatus.Shipped)
         {
             StatusChangeException(OrderStatus.Cancelled);
         }
 
+        var wasPaid = OrderStatus == OrderStatus.Paid;
+
         OrderStatus = OrderStatus.Cancelled;
         Description = "The order was cancelled.";
         AddDomainEvent(new OrderCancelledDomainEvent(this));
+
+        // Only a cancel of a Paid order refunds; a second cancel finds the order Cancelled and requests nothing.
+        if (wasPaid)
+        {
+            AddDomainEvent(new OrderRefundRequestedDomainEvent(this));
+        }
+    }
+
+    public void SetCancelledStatusWhenPaymentFailed()
+    {
+        // A payment failure that arrives after the order was paid is stale: the payment succeeded, so nothing changes.
+        if (OrderStatus == OrderStatus.Paid)
+        {
+            return;
+        }
+
+        SetCancelledStatus();
     }
 
     public void SetCancelledStatusWhenStockIsRejected(IEnumerable<int> orderStockRejectedItems)
