@@ -28,6 +28,6 @@ golden master, and a person accepts that snapshot.
 - [x] 1.4 Keep a Paid order when a payment failure arrives late
   - **AC-1.4.1** GIVEN a Paid order WHEN Ordering receives an `OrderPaymentFailedIntegrationEvent` for it THEN the order
     stays Paid and no event is published
-- [ ] 1.5 Do not cancel a Paid order when the refund request cannot be saved
+- [x] 1.5 Do not cancel a Paid order when the refund request cannot be saved
   - **AC-1.5.1** GIVEN a Paid order WHEN the client cancels it and saving the refund request fails THEN the response is 500,
     the order stays Paid and no event is published; a later cancel, once saving works, cancels it and requests one refund
