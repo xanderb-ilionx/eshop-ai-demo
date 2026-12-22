@@ -12,7 +12,7 @@ golden master, and a person accepts that snapshot.
     log in the transaction of the order, not directly to the event bus
   - **AC-1.1.3** GIVEN any order WHEN it goes through today's life cycle THEN the API responses and published events are the
     same as before this task
-- [ ] 1.2 Let a customer cancel a Paid order and request the refund
+- [x] 1.2 Let a customer cancel a Paid order and request the refund
   - **AC-1.2.1** GIVEN a Paid order with total 56.95 WHEN the client sends `PUT /api/orders/cancel` THEN the response is
     200, the order is Cancelled, and one `OrderStatusChangedToCancelledIntegrationEvent` and one
     `OrderRefundRequestedIntegrationEvent` with amount 56.95 are published
