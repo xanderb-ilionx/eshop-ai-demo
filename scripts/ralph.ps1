@@ -79,8 +79,10 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $false
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$root = (& git rev-parse --show-toplevel 2>$null)
-if (-not $root) { throw 'Run this inside the repository.' }
+# Relative to the current folder: --show-toplevel resolves a mapped drive to its long path, and then builds can fail on Windows.
+$up = & git rev-parse --show-cdup 2>$null
+if ($LASTEXITCODE -ne 0) { throw 'Run this inside the repository.' }
+$root = (Resolve-Path -LiteralPath (Join-Path (Get-Location).Path "$up")).Path.TrimEnd('\', '/')
 $tasksFile = Join-Path $root "openspec/changes/$Change/tasks.md"
 if (-not (Test-Path -LiteralPath $tasksFile)) { throw "No tasks.md for change '$Change': $tasksFile" }
 
