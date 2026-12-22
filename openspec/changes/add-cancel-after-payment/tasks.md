@@ -25,7 +25,7 @@ golden master, and a person accepts that snapshot.
 - [x] 1.3 Request one refund when two cancellations arrive at the same time
   - **AC-1.3.1** GIVEN a Paid order WHEN two `PUT /api/orders/cancel` requests with different `x-requestid` values are
     handled at the same time THEN the order is Cancelled and exactly one `OrderRefundRequestedIntegrationEvent` is published
-- [ ] 1.4 Keep a Paid order when a payment failure arrives late
+- [x] 1.4 Keep a Paid order when a payment failure arrives late
   - **AC-1.4.1** GIVEN a Paid order WHEN Ordering receives an `OrderPaymentFailedIntegrationEvent` for it THEN the order
     stays Paid and no event is published
 - [ ] 1.5 Do not cancel a Paid order when the refund request cannot be saved

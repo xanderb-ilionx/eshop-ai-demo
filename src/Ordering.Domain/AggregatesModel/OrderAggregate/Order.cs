@@ -157,6 +157,17 @@ public class Order
         }
     }
 
+    public void SetCancelledStatusWhenPaymentFailed()
+    {
+        // A payment failure that arrives after the order was paid is stale: the payment succeeded, so nothing changes.
+        if (OrderStatus == OrderStatus.Paid)
+        {
+            return;
+        }
+
+        SetCancelledStatus();
+    }
+
     public void SetCancelledStatusWhenStockIsRejected(IEnumerable<int> orderStockRejectedItems)
     {
         if (OrderStatus == OrderStatus.AwaitingValidation)
