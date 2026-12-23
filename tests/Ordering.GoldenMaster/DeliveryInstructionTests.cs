@@ -202,7 +202,9 @@ public sealed class DeliveryInstructionTests(PostgresFixture postgres)
         var migrations = context.Database.GetMigrations().ToList();
         var previous = migrations[migrations.IndexOf(migrations.Single(m => m.EndsWith("_AddOrderDeliveryInstruction", StringComparison.Ordinal))) - 1];
 
-        await Assert.ThrowsAnyAsync<Exception>(() => context.GetService<IMigrator>().MigrateAsync(previous, TestContext.Current.CancellationToken));
+        var refused = await Assert.ThrowsAsync<Npgsql.PostgresException>(() => context.GetService<IMigrator>().MigrateAsync(previous, TestContext.Current.CancellationToken));
+        Assert.Equal("P0001", refused.SqlState);
+        Assert.Contains("Rollback refused", refused.MessageText, StringComparison.Ordinal);
 
         await using var after = new OrderingContext(options);
         Assert.Empty(await after.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken));
