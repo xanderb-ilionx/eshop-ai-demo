@@ -48,9 +48,9 @@
 .PARAMETER DryRun
     Show the open tasks, limits and checks, and stop.
 .EXAMPLE
-    pwsh -File scripts/ralph.ps1 -Change add-cancel-after-payment -DryRun
+    pwsh -File scripts/ralph.ps1 -Change <change-id> -DryRun
 .EXAMPLE
-    pwsh -File scripts/ralph.ps1 -Change add-cancel-after-payment -MaxIterations 5 -MaxBudgetUsd 5
+    pwsh -File scripts/ralph.ps1 -Change <change-id> -MaxIterations 5 -MaxBudgetUsd 5
 #>
 #requires -Version 7
 [CmdletBinding()]

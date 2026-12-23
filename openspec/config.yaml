@@ -4,6 +4,11 @@ context: |
   Ordering service of eShop: ASP.NET Core minimal API, MediatR commands, EF Core on PostgreSQL,
   integration events through an outbox (IntegrationEventLogEF) to an event bus.
 rules:
+  proposal:
+    - Use the headings "Why" and "What Changes", and stay within one page.
+  specs:
+    - When a scenario stops being true, never leave it out of a MODIFIED requirement. Put the old requirement under REMOVED with the reason, and the new behaviour under ADDED with another name.
+    - Every acceptance criterion that describes observable behaviour is also a scenario here, including criteria added during the work. The specs outlive the tasks.
   tasks:
     - Put acceptance criteria under each task as **AC-<task>.<n>** GIVEN ... WHEN ... THEN ..., one observable result each, with exact values. Also say what must not happen.
     - Every task can end with the build and all tests green on its own. A test and the change that makes it pass are one task.

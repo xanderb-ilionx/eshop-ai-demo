@@ -49,6 +49,10 @@ jobs:
     name: Markdownlint
     uses: ./.github/workflows/markdownlint.yml
 
+  openspec:
+    name: OpenSpec
+    uses: ./.github/workflows/openspec.yml
+
   build-and-test:
     name: Build and test
     needs: changes
@@ -69,7 +73,7 @@ jobs:
 
   verify:
     if: always()
-    needs: [changes, markdownlint, build-and-test, playwright, maui]
+    needs: [changes, markdownlint, openspec, build-and-test, playwright, maui]
     runs-on: ubuntu-latest
     steps:
       - name: Check results
@@ -78,6 +82,7 @@ jobs:
           WEB: ${{ needs.changes.outputs.web }}
           MAUI: ${{ needs.changes.outputs.maui }}
           MARKDOWNLINT: ${{ needs.markdownlint.result }}
+          OPENSPEC: ${{ needs.openspec.result }}
           BUILD_AND_TEST: ${{ needs.build-and-test.result }}
           PLAYWRIGHT: ${{ needs.playwright.result }}
           MAUI_RESULT: ${{ needs.maui.result }}
@@ -94,6 +99,7 @@ jobs:
           }
           check changes true "$CHANGES"
           check markdownlint true "$MARKDOWNLINT"
+          check openspec true "$OPENSPEC"
           check build-and-test "$WEB" "$BUILD_AND_TEST"
           check playwright "$WEB" "$PLAYWRIGHT"
           check maui "$MAUI" "$MAUI_RESULT"
