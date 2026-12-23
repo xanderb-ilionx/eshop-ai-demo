@@ -99,7 +99,8 @@ public class BasketState(
             ZipCode: checkoutInfo.ZipCode!,
             PaymentToken: "pm_sample_visa",
             Buyer: buyerId,
-            Items: [.. orderItems]);
+            Items: [.. orderItems],
+            DeliveryInstruction: string.IsNullOrWhiteSpace(checkoutInfo.DeliveryInstruction) ? null : checkoutInfo.DeliveryInstruction);
         await orderingService.CreateOrder(request, checkoutInfo.RequestId);
         await DeleteBasketAsync();
     }
@@ -164,4 +165,5 @@ public record CreateOrderRequest(
     string ZipCode,
     string PaymentToken,
     string Buyer,
-    List<BasketItem> Items);
+    List<BasketItem> Items,
+    string? DeliveryInstruction = null);

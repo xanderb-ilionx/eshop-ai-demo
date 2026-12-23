@@ -19,6 +19,9 @@ public class BasketCheckoutInfo
     [Required]
     public string? ZipCode { get; set; }
 
+    [StringLength(200)]
+    public string? DeliveryInstruction { get; set; }
+
     public string? Buyer { get; set; }
     public Guid RequestId { get; set; }
 }

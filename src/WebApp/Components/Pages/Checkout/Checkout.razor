@@ -49,6 +49,13 @@
                         <ValidationMessage For="@(() => Info.Country)" />
                     </label>
                 </div>
+                <div>
+                    <label>
+                        Delivery instruction
+                        <InputText @bind-Value="@Info.DeliveryInstruction" />
+                        <ValidationMessage For="@(() => Info.DeliveryInstruction)" />
+                    </label>
+                </div>
             </div>
             <div class="form-section">
                 <div class="form-buttons">

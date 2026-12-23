@@ -43,7 +43,7 @@ the golden master; a person accepts the new snapshots.
 
 ## 2. WebApp
 
-- [ ] 2.1 Let the customer enter a delivery instruction at checkout
+- [x] 2.1 Let the customer enter a delivery instruction at checkout
   - **AC-2.1.1** GIVEN the checkout page WHEN the customer enters "Leave it with the neighbours at number 12" and places
     the order THEN Ordering stores the order with that instruction
   - **AC-2.1.2** GIVEN the checkout page WHEN the customer leaves the field empty and places the order THEN the order is
