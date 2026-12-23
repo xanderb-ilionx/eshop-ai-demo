@@ -46,13 +46,19 @@ public class CreateOrderCommand
     [DataMember]
     public IEnumerable<OrderItemDTO> OrderItems => _orderItems;
 
+    public const int DeliveryInstructionMaxLength = 200;
+
+    // Without leading and trailing whitespace; null when the customer gave none or only whitespace.
+    [DataMember]
+    public string DeliveryInstruction { get; private set; }
+
     public CreateOrderCommand()
     {
         _orderItems = new List<OrderItemDTO>();
     }
 
     public CreateOrderCommand(List<BasketItem> basketItems, string userId, string userName, string city, string street, string state, string country, string zipcode,
-        string paymentToken)
+        string paymentToken, string deliveryInstruction = null)
     {
         _orderItems = basketItems.ToOrderItemsDTO().ToList();
         UserId = userId;
@@ -63,6 +69,7 @@ public class CreateOrderCommand
         Country = country;
         ZipCode = zipcode;
         PaymentToken = paymentToken;
+        DeliveryInstruction = string.IsNullOrWhiteSpace(deliveryInstruction) ? null : deliveryInstruction.Trim();
     }
 }
 

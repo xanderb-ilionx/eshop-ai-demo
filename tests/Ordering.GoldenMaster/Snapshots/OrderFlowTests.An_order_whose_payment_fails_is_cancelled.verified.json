@@ -31,7 +31,8 @@
           "quantity": 1,
           "pictureUrl": "27.webp"
         }
-      ]
+      ],
+      "deliveryInstruction": null
     },
     "status": 200,
     "response": null,
@@ -149,6 +150,7 @@
       "date": "{clock}",
       "status": "Cancelled",
       "description": "The order was cancelled.",
+      "deliveryInstruction": null,
       "street": "Oudegracht 1",
       "city": "Utrecht",
       "state": "Utrecht",

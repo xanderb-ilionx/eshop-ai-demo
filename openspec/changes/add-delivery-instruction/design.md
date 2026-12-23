@@ -19,3 +19,9 @@
 - Database: a new nullable column on the orders table, at most 200 characters, added by a migration. Existing rows
   keep `NULL`. Nothing is deleted or rewritten.
 - Integration events: no change.
+
+## Destructive operations
+
+| Operation | Authorized | Note |
+| --- | --- | --- |
+| `Down` of migration `AddOrderDeliveryInstruction` drops the `DeliveryInstruction` column, and with it every stored instruction | no | Found during the work. Only runs on a rollback of the migration; nothing in this change runs it. |

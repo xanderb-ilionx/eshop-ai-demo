@@ -31,7 +31,8 @@
           "quantity": 1,
           "pictureUrl": "27.webp"
         }
-      ]
+      ],
+      "deliveryInstruction": null
     },
     "status": 200,
     "response": null,
@@ -111,7 +112,8 @@
           "quantity": 1,
           "pictureUrl": "27.webp"
         }
-      ]
+      ],
+      "deliveryInstruction": null
     },
     "status": 200,
     "response": null,

@@ -17,6 +17,7 @@ public class OrderQueries(OrderingContext context)
             OrderNumber = order.Id,
             Date = order.OrderDate,
             Description = order.Description,
+            DeliveryInstruction = order.DeliveryInstruction,
             City = order.Address.City,
             Country = order.Address.Country,
             State = order.Address.State,

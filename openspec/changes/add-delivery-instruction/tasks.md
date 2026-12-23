@@ -12,7 +12,7 @@ the golden master; a person accepts the new snapshots.
     and the body contains none of the order's details
   - **AC-1.1.3** GIVEN no order with id 999999 WHEN a buyer sends `GET /api/orders/999999` THEN the response is 404, as
     before
-- [ ] 1.2 Store a delivery instruction with a new order and return it in the details
+- [x] 1.2 Store a delivery instruction with a new order and return it in the details
   - **AC-1.2.1** GIVEN a basket with 1 × Mug at 8.50 WHEN the buyer posts it to `POST /api/orders` with delivery
     instruction "Leave it with the neighbours at number 12" THEN the response is 200 and `GET /api/orders/{orderId}`
     returns `deliveryInstruction` "Leave it with the neighbours at number 12"

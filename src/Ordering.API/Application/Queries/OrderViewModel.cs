@@ -14,6 +14,7 @@ public record Order
     public DateTime Date { get; init; }
     public string Status { get; init; }
     public string Description { get; init; }
+    public string DeliveryInstruction { get; init; }
     public string Street { get; init; }
     public string City { get; init; }
     public string State { get; init; }
