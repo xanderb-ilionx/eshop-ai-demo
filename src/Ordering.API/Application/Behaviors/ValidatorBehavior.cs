@@ -27,7 +27,9 @@ public class ValidatorBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest
 
         if (failures.Any())
         {
-            _logger.LogWarning("Validation errors - {CommandType} - Command: {@Command} - Errors: {@ValidationErrors}", typeName, request, failures);
+            // Neither the command nor the attempted values: they can carry personal free text, such as a delivery instruction.
+            _logger.LogWarning("Validation errors - {CommandType} - Errors: {ValidationErrors}", typeName,
+                string.Join("; ", failures.Select(failure => $"{failure.PropertyName}: {failure.ErrorMessage}")));
 
             throw new OrderingDomainException(
                 $"Command Validation Errors for type {typeof(TRequest).Name}", new ValidationException("Validation exception", failures));

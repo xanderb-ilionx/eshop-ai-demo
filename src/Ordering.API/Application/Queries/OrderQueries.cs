@@ -3,11 +3,11 @@
 public class OrderQueries(OrderingContext context)
     : IOrderQueries
 {
-    public async Task<Order> GetOrderAsync(int id)
+    public async Task<Order> GetOrderAsync(int id, string userId)
     {
         var order = await context.Orders
             .Include(o => o.OrderItems)
-            .FirstOrDefaultAsync(o => o.Id == id);
+            .FirstOrDefaultAsync(o => o.Id == id && o.Buyer.IdentityGuid == userId);
       
         if (order is null)
             throw new KeyNotFoundException();
@@ -17,6 +17,7 @@ public class OrderQueries(OrderingContext context)
             OrderNumber = order.Id,
             Date = order.OrderDate,
             Description = order.Description,
+            DeliveryInstruction = order.DeliveryInstruction,
             City = order.Address.City,
             Country = order.Address.Country,
             State = order.Address.State,

@@ -19,6 +19,10 @@ public class Order
     
     public string Description { get; private set; }
 
+    // What the customer asks the courier to do with the parcel; kept apart from Description, which the status
+    // changes overwrite.
+    public string DeliveryInstruction { get; private set; }
+
     // Draft orders have this set to true. Currently we don't check anywhere the draft status of an Order, but we could do it if needed
 #pragma warning disable CS0414 // The field 'Order._isDraft' is assigned but its value is never used
     private bool _isDraft;
@@ -49,8 +53,10 @@ public class Order
         _isDraft = false;
     }
 
-    public Order(string userId, string userName, Address address, string paymentToken, int? buyerId = null, int? paymentMethodId = null) : this()
+    public Order(string userId, string userName, Address address, string paymentToken, int? buyerId = null, int? paymentMethodId = null,
+        string deliveryInstruction = null) : this()
     {
+        DeliveryInstruction = deliveryInstruction;
         BuyerId = buyerId;
         PaymentId = paymentMethodId;
         OrderStatus = OrderStatus.Submitted;

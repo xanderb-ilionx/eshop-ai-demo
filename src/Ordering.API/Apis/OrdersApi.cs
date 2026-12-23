@@ -79,7 +79,8 @@ public static class OrdersApi
     {
         try
         {
-            var order = await services.Queries.GetOrderAsync(orderId);
+            var userId = services.IdentityService.GetUserIdentity();
+            var order = await services.Queries.GetOrderAsync(orderId, userId);
             return TypedResults.Ok(order);
         }
         catch
@@ -131,7 +132,7 @@ public static class OrdersApi
         {
             var createOrderCommand = new CreateOrderCommand(request.Items, request.UserId, request.UserName, request.City, request.Street,
                 request.State, request.Country, request.ZipCode,
-                request.PaymentToken);
+                request.PaymentToken, request.DeliveryInstruction);
 
             var requestCreateOrder = new IdentifiedCommand<CreateOrderCommand, bool>(createOrderCommand, requestId);
 
@@ -142,7 +143,16 @@ public static class OrdersApi
                 requestCreateOrder.Command.UserId,
                 requestCreateOrder.Id);
 
-            var result = await services.Mediator.Send(requestCreateOrder);
+            bool result;
+            try
+            {
+                result = await services.Mediator.Send(requestCreateOrder);
+            }
+            catch (OrderingDomainException ex) when (ex.InnerException is ValidationException validation)
+            {
+                services.Logger.LogWarning("CreateOrderCommand refused - RequestId: {RequestId}", requestId);
+                return TypedResults.BadRequest(string.Join(" ", validation.Errors.Select(error => error.ErrorMessage)));
+            }
 
             if (result)
             {
@@ -168,4 +178,5 @@ public record CreateOrderRequest(
     string ZipCode,
     string PaymentToken,
     string Buyer,
-    List<BasketItem> Items);
+    List<BasketItem> Items,
+    string DeliveryInstruction = null);

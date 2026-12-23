@@ -16,6 +16,8 @@ public sealed class Scenario(OrderingApp app)
 
     public Task<JsonNode?> GetAsync(string step, string path) => SendAsync(step, HttpMethod.Get, path, null);
 
+    public Task<JsonNode?> GetAsUserAsync(string step, string path, string userId) => SendAsync(step, HttpMethod.Get, path, null, userId);
+
     public Task<JsonNode?> PostAsync(string step, string path, object body) => SendAsync(step, HttpMethod.Post, path, body);
 
     public Task<JsonNode?> PutAsync(string step, string path, object body) => SendAsync(step, HttpMethod.Put, path, body);
@@ -29,12 +31,17 @@ public sealed class Scenario(OrderingApp app)
     public void Verify([System.Runtime.CompilerServices.CallerMemberName] string test = "", [System.Runtime.CompilerServices.CallerFilePath] string file = "") =>
         Snapshot.Match(_steps.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), test, file);
 
-    private async Task<JsonNode?> SendAsync(string step, HttpMethod method, string path, object? body)
+    private async Task<JsonNode?> SendAsync(string step, HttpMethod method, string path, object? body, string? userId = null)
     {
         using var request = new HttpRequestMessage(method, path + (path.Contains('?') ? '&' : '?') + "api-version=1.0");
         if (body is not null)
         {
             request.Content = JsonContent.Create(body, body.GetType(), options: Json);
+        }
+
+        if (userId is not null)
+        {
+            request.Headers.Add(OrderingApp.UserHeader, userId);
         }
 
         if (method != HttpMethod.Get)
@@ -46,13 +53,16 @@ public sealed class Scenario(OrderingApp app)
         using var response = await _client.SendAsync(request, TestContext.Current.CancellationToken);
         var text = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
         var parsed = Parse(text);
-        Record(step, new JsonObject
+        var details = new JsonObject { ["request"] = $"{method} {path}" };
+        if (userId is not null)
         {
-            ["request"] = $"{method} {path}",
-            ["requestBody"] = body is null ? null : JsonSerializer.SerializeToNode(body, body.GetType(), Json),
-            ["status"] = (int)response.StatusCode,
-            ["response"] = parsed?.DeepClone(),
-        });
+            details["signedInAs"] = userId;
+        }
+
+        details["requestBody"] = body is null ? null : JsonSerializer.SerializeToNode(body, body.GetType(), Json);
+        details["status"] = (int)response.StatusCode;
+        details["response"] = parsed?.DeepClone();
+        Record(step, details);
         return parsed;
     }
 

@@ -16,14 +16,14 @@ partial class OrderingContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261118154013_RemoveSensitivePaymentMethodData";
+    public override string LastMigrationId => "20261223140908_AddOrderDeliveryInstruction";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
 #pragma warning disable 612, 618
         modelBuilder
             .HasDefaultSchema("ordering")
-            .HasAnnotation("ProductVersion", "11.0.0-rc.3.26522.148")
+            .HasAnnotation("ProductVersion", "11.0.0")
             .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
         NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -135,6 +135,10 @@ partial class OrderingContextModelSnapshot : ModelSnapshot
 
                 b.Property<int?>("BuyerId")
                     .HasColumnType("integer");
+
+                b.Property<string>("DeliveryInstruction")
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
 
                 b.Property<string>("Description")
                     .HasColumnType("text");

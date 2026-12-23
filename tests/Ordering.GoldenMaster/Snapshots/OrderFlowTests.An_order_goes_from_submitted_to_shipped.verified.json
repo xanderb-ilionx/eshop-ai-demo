@@ -31,7 +31,8 @@
           "quantity": 1,
           "pictureUrl": "27.webp"
         }
-      ]
+      ],
+      "deliveryInstruction": null
     },
     "status": 200,
     "response": null,
@@ -196,6 +197,7 @@
       "date": "{clock}",
       "status": "Shipped",
       "description": "The order was shipped.",
+      "deliveryInstruction": null,
       "street": "Oudegracht 1",
       "city": "Utrecht",
       "state": "Utrecht",
@@ -217,6 +219,15 @@
       ],
       "total": 56.95
     },
+    "published": []
+  },
+  {
+    "step": "another buyer gets the order",
+    "request": "GET /api/orders/1",
+    "signedInAs": "another-buyer",
+    "requestBody": null,
+    "status": 404,
+    "response": null,
     "published": []
   }
 ]
