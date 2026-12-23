@@ -23,6 +23,7 @@
       "tests\\Basket.FunctionalTests\\Basket.FunctionalTests.csproj",
       "tests\\Application.UnitTests\\Application.UnitTests.csproj",
       "tests\\Catalog.FunctionalTests\\Catalog.FunctionalTests.csproj",
+      "tests\\Identity.FunctionalTests\\Identity.FunctionalTests.csproj",
       "tests\\Ordering.FunctionalTests\\Ordering.FunctionalTests.csproj",
       "tests\\Ordering.ArchTests\\Ordering.ArchTests.csproj",
       "tests\\Ordering.GoldenMaster\\Ordering.GoldenMaster.csproj",

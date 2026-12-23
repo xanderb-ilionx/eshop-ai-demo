@@ -25,6 +25,7 @@
     <Project Path="tests/Basket.FunctionalTests/Basket.FunctionalTests.csproj" />
     <Project Path="tests/Application.UnitTests/Application.UnitTests.csproj" />
     <Project Path="tests/Catalog.FunctionalTests/Catalog.FunctionalTests.csproj" />
+    <Project Path="tests/Identity.FunctionalTests/Identity.FunctionalTests.csproj" />
     <Project Path="tests/Ordering.FunctionalTests/Ordering.FunctionalTests.csproj" />
     <Project Path="tests/Ordering.ArchTests/Ordering.ArchTests.csproj" />
     <Project Path="tests/Ordering.GoldenMaster/Ordering.GoldenMaster.csproj" />
