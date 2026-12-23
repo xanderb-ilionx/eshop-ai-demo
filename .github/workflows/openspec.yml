@@ -1,0 +1,36 @@
+name: OpenSpec
+
+# The specs are well-formed, no change silently drops a scenario, and a finished change is archived in the same pull
+# request, so openspec/specs/ always describes the code next to it. Pull requests run this via verify.yml.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      OPENSPEC: '@fission-ai/openspec@2.4.2'
+      OPENSPEC_TELEMETRY: '0'
+      npm_config_ignore_scripts: 'true'
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Use Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22.x
+      - name: Validate specs and changes
+        run: npx -y "$OPENSPEC" validate --all --strict --no-interactive
+      - name: Finished changes are archived
+        run: |
+          npx -y "$OPENSPEC" list --json > "$RUNNER_TEMP/changes.json"
+          finished=$(jq -r '.changes[] | select(.status == "complete") | .name' "$RUNNER_TEMP/changes.json")
+          for change in $finished; do
+            echo "::error::Every task of '$change' is done. Archive it in this pull request: npx $OPENSPEC archive $change --yes"
+          done
+          test -z "$finished"

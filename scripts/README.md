@@ -6,8 +6,8 @@ Works through the tasks of one OpenSpec change. Every iteration starts a new age
 session builds up. The script, not the agent, decides whether a task is done.
 
 ```powershell
-pwsh -File scripts/ralph.ps1 -Change add-cancel-after-payment -DryRun
-pwsh -File scripts/ralph.ps1 -Change add-cancel-after-payment -MaxIterations 5 -MaxBudgetUsd 5
+pwsh -File scripts/ralph.ps1 -Change <change-id> -DryRun
+pwsh -File scripts/ralph.ps1 -Change <change-id> -MaxIterations 5 -MaxBudgetUsd 5
 ```
 
 A task counts as done when the agent ticked it **and** the build, unit tests, arch tests and golden master are green

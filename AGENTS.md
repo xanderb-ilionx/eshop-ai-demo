@@ -31,6 +31,8 @@ upstream code we do not change unless a task says so. Team conventions and facts
 - Publish integration events through `IOrderingIntegrationEventService`, never `IEventBus` directly.
 - Working on a change in `openspec/changes/<id>/`: follow its `tasks.md` and tick tasks off as you finish them. The
   `AC-` lines under a task are the contract: tick a task when they hold, and never change them. If one is wrong, say so.
+- When every task of a change is done and reviewed, archive it in the same pull request, as the last commit:
+  `npx -y @fission-ai/openspec@2.4.2 archive <id> --yes`. CI fails on a finished change that is not archived.
 - Warnings are errors (`Directory.Build.props`). Fix the warning; do not suppress it.
 
 ## Done means
