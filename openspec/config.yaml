@@ -9,3 +9,4 @@ rules:
     - Every task can end with the build and all tests green on its own. A test and the change that makes it pass are one task.
     - A person agrees with the criteria before the work starts. The writer of the code does not change them.
     - A behaviour change gets a new golden master snapshot in the same pull request, with the reason. A person accepts it, not the agent.
+    - A task that changes the status of an order also has criteria for two requests at the same time, a message that arrives too late, and a failure halfway. Review found defects there that every test had missed.
