@@ -231,6 +231,7 @@ public sealed class OrderAccessTests(PostgresFixture postgres)
         var own = CancelAsync(client, 1, BuyerA);
         await pause.Reached.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         using var otherResponse = await CancelAsync(client, 1, BuyerB);
+        Assert.False(own.IsCompleted, "The cancel of buyer A was not held until buyer B had an answer.");
         pause.Continue();
         using var ownResponse = await own;
 
@@ -255,7 +256,8 @@ public sealed class OrderAccessTests(PostgresFixture postgres)
         failure.Arm();
         using var response = await CancelAsync(client, 1, BuyerA);
 
-        Assert.True(failure.Happened);
+        // The lookup before the cancel, not the later one of the handler that publishes the cancellation.
+        Assert.StartsWith("SELECT EXISTS", failure.FailedQuery);
         Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
         Assert.Equal("Paid", await StatusOfOrder1Async(client));
         Assert.Empty(app.Events.TakePublished());
@@ -414,7 +416,8 @@ public sealed class OrderAccessTests(PostgresFixture postgres)
             if (cancelling)
             {
                 _reached.TrySetResult();
-                // The limit only matters when the other cancel waits for this one: then the test fails, not hangs.
+                // The limit only matters when the other cancel waits for this one: then this one completes first, which the
+                // test refuses.
                 await Task.WhenAny(_continue.Task, Task.Delay(TimeSpan.FromSeconds(10), cancellationToken));
             }
 
@@ -427,7 +430,7 @@ public sealed class OrderAccessTests(PostgresFixture postgres)
     {
         private int _armed;
 
-        public bool Happened { get; private set; }
+        public string? FailedQuery { get; private set; }
 
         public void Arm() => _armed = 1;
 
@@ -436,7 +439,7 @@ public sealed class OrderAccessTests(PostgresFixture postgres)
         {
             if (command.CommandText.Contains("buyers", StringComparison.Ordinal) && Interlocked.Exchange(ref _armed, 0) == 1)
             {
-                Happened = true;
+                FailedQuery = command.CommandText;
                 throw new InvalidOperationException("The buyer cannot be looked up.");
             }
 

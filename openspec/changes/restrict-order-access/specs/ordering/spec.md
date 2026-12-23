@@ -112,8 +112,8 @@ the same response as for an order that does not exist.
 
 The system SHALL ship an order only for a client whose access token has the role `order-manager`, and SHALL answer 403 to
 anybody else, whether the order exists or not. It SHALL ship only a Paid order, publishing
-`OrderStatusChangedToShippedIntegrationEvent`, and SHALL answer any other ship request of an order manager with 500 and
-detail "Ship order failed to process.".
+`OrderStatusChangedToShippedIntegrationEvent`, and SHALL answer an order manager who ships an order that is not Paid or does
+not exist with 500 and detail "Ship order failed to process.", unless the request repeats an earlier request id.
 
 #### Scenario: Order manager ships a Paid order
 

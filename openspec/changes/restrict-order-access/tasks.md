@@ -5,7 +5,7 @@ the golden master; a person accepts the new snapshots. Buyer A and buyer B are t
 
 ## 1. Ordering
 
-- [ ] 1.1 Place an order only on the account of the signed-in buyer
+- [x] 1.1 Place an order only on the account of the signed-in buyer
   - **AC-1.1.1** GIVEN buyer A is signed in WHEN they send `POST /api/orders` with the `UserId` of buyer B THEN the
     response is 400, neither A nor B has a new order and no integration event is published
   - **AC-1.1.2** GIVEN buyer A is signed in WHEN they send `POST /api/orders` with their own `UserId` THEN the response is
@@ -16,7 +16,7 @@ the golden master; a person accepts the new snapshots. Buyer A and buyer B are t
     same `x-requestid` and their own `UserId` THEN the response is 200 and exactly one order exists
   - **AC-1.1.5** GIVEN an access token without a `sub` claim WHEN the client sends `POST /api/orders`, with or without a
     `UserId`, THEN the response is 400, no order is created and no integration event is published
-- [ ] 1.2 Cancel an order only for its buyer
+- [x] 1.2 Cancel an order only for its buyer
   - **AC-1.2.1** GIVEN a Submitted and a Paid order of buyer A WHEN buyer B sends `PUT /api/orders/cancel` for each THEN the
     response is 404, each order keeps its status, no integration event is published and no refund is requested
   - **AC-1.2.2** GIVEN no order with id 999999 WHEN a buyer sends `PUT /api/orders/cancel` for it THEN the response is 404
@@ -35,7 +35,7 @@ the golden master; a person accepts the new snapshots. Buyer A and buyer B are t
     the order stays Paid and no integration event is published
   - **AC-1.2.9** GIVEN an access token without a `sub` claim WHEN the client sends a cancel for an order, also for one that has
     no buyer, THEN the response is 404 and the order keeps its status
-- [ ] 1.3 Ship an order only for an order manager
+- [x] 1.3 Ship an order only for an order manager
   - **AC-1.3.1** GIVEN a Paid order of buyer A WHEN buyer A, or buyer B, sends `PUT /api/orders/ship` without the role
     `order-manager` THEN the response is 403, the order stays Paid and no integration event is published
   - **AC-1.3.2** GIVEN a Paid order of buyer A WHEN an order manager ships it THEN the response is 200, the order is Shipped and
