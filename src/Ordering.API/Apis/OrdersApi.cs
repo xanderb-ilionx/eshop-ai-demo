@@ -3,12 +3,14 @@ using Order = eShop.Ordering.API.Application.Queries.Order;
 
 public static class OrdersApi
 {
+    public const string OrderManagerRole = "order-manager";
+
     public static RouteGroupBuilder MapOrdersApiV1(this IEndpointRouteBuilder app)
     {
         var api = app.MapGroup("api/orders").HasApiVersion(1.0);
 
         api.MapPut("/cancel", CancelOrderAsync);
-        api.MapPut("/ship", ShipOrderAsync);
+        api.MapPut("/ship", ShipOrderAsync).RequireAuthorization(policy => policy.RequireRole(OrderManagerRole));
         api.MapGet("{orderId:int}", GetOrderAsync);
         api.MapGet("/", GetOrdersByUserAsync);
         api.MapPost("/draft", CreateOrderDraftAsync);
@@ -17,7 +19,7 @@ public static class OrdersApi
         return api;
     }
 
-    public static async Task<Results<Ok, BadRequest<string>, ProblemHttpResult>> CancelOrderAsync(
+    public static async Task<Results<Ok, BadRequest<string>, NotFound, ProblemHttpResult>> CancelOrderAsync(
         [FromHeader(Name = "x-requestid")] Guid requestId,
         CancelOrderCommand command,
         [AsParameters] OrderServices services)
@@ -25,6 +27,13 @@ public static class OrdersApi
         if (requestId == Guid.Empty)
         {
             return TypedResults.BadRequest("Empty GUID is not valid for request ID");
+        }
+
+        // Checked before the request id is recorded or recognised, so another buyer gets the same 404 as for an order that
+        // does not exist, also with a request id that the buyer of the order used.
+        if (!await services.Queries.IsBuyerOfOrderAsync(command.OrderNumber, services.IdentityService.GetUserIdentity()))
+        {
+            return TypedResults.NotFound();
         }
 
         var requestCancelOrder = new IdentifiedCommand<CancelOrderCommand, bool>(command, requestId);
@@ -128,9 +137,16 @@ public static class OrdersApi
             return TypedResults.BadRequest("RequestId is missing.");
         }
 
+        var buyerId = services.IdentityService.GetUserIdentity();
+        if (string.IsNullOrEmpty(buyerId) || (!string.IsNullOrEmpty(request.UserId) && request.UserId != buyerId))
+        {
+            services.Logger.LogWarning("CreateOrderCommand refused, UserId is not the signed-in user - RequestId: {RequestId}", requestId);
+            return TypedResults.BadRequest("UserId is not the signed-in user.");
+        }
+
         using (services.Logger.BeginScope(new List<KeyValuePair<string, object>> { new("IdentifiedCommandId", requestId) }))
         {
-            var createOrderCommand = new CreateOrderCommand(request.Items, request.UserId, request.UserName, request.City, request.Street,
+            var createOrderCommand = new CreateOrderCommand(request.Items, buyerId, request.UserName, request.City, request.Street,
                 request.State, request.Country, request.ZipCode,
                 request.PaymentToken, request.DeliveryInstruction);
 

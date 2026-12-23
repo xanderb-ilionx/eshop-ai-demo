@@ -133,6 +133,11 @@ public sealed class CancelAfterPaymentTests(PostgresFixture postgres)
             Content = JsonContent.Create(body, body.GetType(), options: Json),
         };
         request.Headers.Add("x-requestid", requestId);
+        if (body is ShipOrderCommand)
+        {
+            request.Headers.Add(OrderingApp.UserHeader, OrderingApp.OrderManager);
+        }
+
         return await client.SendAsync(request, TestContext.Current.CancellationToken);
     }
 

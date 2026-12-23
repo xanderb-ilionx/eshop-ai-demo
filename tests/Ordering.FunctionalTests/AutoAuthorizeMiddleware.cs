@@ -1,4 +1,4 @@
-﻿namespace eShop.Ordering.FunctionalTests;
+namespace eShop.Ordering.FunctionalTests;
 
 class AutoAuthorizeMiddleware
 {
@@ -6,6 +6,9 @@ class AutoAuthorizeMiddleware
 
     // Lets a test act as another signed-in buyer; without the header every request is the default buyer.
     public const string USER_HEADER = "x-test-user";
+
+    // The user that has the role order-manager; no other user has a role.
+    public const string ORDER_MANAGER_ID = "order-manager-1";
 
     private readonly RequestDelegate _next;
 
@@ -25,7 +28,12 @@ class AutoAuthorizeMiddleware
         identity.AddClaim(new Claim("unique_name", userId));
         identity.AddClaim(new Claim(ClaimTypes.Name, userId));
 
-        httpContext.User.AddIdentity(identity);
+        if (userId == ORDER_MANAGER_ID)
+        {
+            identity.AddClaim(new Claim(ClaimTypes.Role, "order-manager"));
+        }
+
+        httpContext.User = new ClaimsPrincipal(identity);
 
         await _next.Invoke(httpContext);
     }

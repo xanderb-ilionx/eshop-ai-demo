@@ -56,7 +56,7 @@ public sealed class OrderingApiTests : IClassFixture<OrderingApiFixture>
     }
 
     [Fact]
-    public async Task CancelNonExistentOrderFails()
+    public async Task CancelNonExistentOrderIsNotFound()
     {
         // Act
         var content = new StringContent(BuildOrder(), UTF8Encoding.UTF8, "application/json")
@@ -67,7 +67,7 @@ public sealed class OrderingApiTests : IClassFixture<OrderingApiFixture>
         var s = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         // Assert
-        Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
     [Fact]
@@ -78,6 +78,7 @@ public sealed class OrderingApiTests : IClassFixture<OrderingApiFixture>
         {
             Headers = { { "x-requestid", Guid.Empty.ToString() } }
         };
+        content.Headers.Add(AutoAuthorizeMiddleware.USER_HEADER, AutoAuthorizeMiddleware.ORDER_MANAGER_ID);
         var response = await _httpClient.PutAsync("api/orders/ship", content, TestContext.Current.CancellationToken);
         var s = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
@@ -93,6 +94,7 @@ public sealed class OrderingApiTests : IClassFixture<OrderingApiFixture>
         {
             Headers = { { "x-requestid", Guid.NewGuid().ToString() } }
         };
+        content.Headers.Add(AutoAuthorizeMiddleware.USER_HEADER, AutoAuthorizeMiddleware.ORDER_MANAGER_ID);
         var response = await _httpClient.PutAsync("api/orders/ship", content, TestContext.Current.CancellationToken);
 
         // Assert
@@ -187,7 +189,7 @@ public sealed class OrderingApiTests : IClassFixture<OrderingApiFixture>
             Quantity = 1,
             PictureUrl = null
         };
-        var OrderRequest = new CreateOrderRequest("1", "TestUser", null, null, null, null, null, "pm_test_123", null, new List<BasketItem> { item });
+        var OrderRequest = new CreateOrderRequest(AutoAuthorizeMiddleware.IDENTITY_ID, "TestUser", null, null, null, null, null, "pm_test_123", null, new List<BasketItem> { item });
         var content = new StringContent(JsonSerializer.Serialize(OrderRequest), UTF8Encoding.UTF8, "application/json")
         {
             Headers = { { "x-requestid", Guid.NewGuid().ToString() } }

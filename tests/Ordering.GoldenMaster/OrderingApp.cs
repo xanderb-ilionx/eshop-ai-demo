@@ -22,6 +22,12 @@ public sealed class OrderingApp(string connectionString) : WebApplicationFactory
     // A request with this header is signed in as that user instead of UserId.
     public const string UserHeader = "x-test-user";
 
+    // The user that has the role order-manager; no other user has a role.
+    public const string OrderManager = "order-manager-1";
+
+    // Signed in, but with a token that names no user: it has no sub claim.
+    public const string NoUser = "no-user";
+
     public RecordingEventBus Events { get; } = new();
 
     protected override IHost CreateHost(IHostBuilder builder)
@@ -77,10 +83,19 @@ public sealed class OrderingApp(string connectionString) : WebApplicationFactory
                 var userId = context.Request.Headers.TryGetValue(UserHeader, out var user) && !string.IsNullOrEmpty(user)
                     ? user.ToString()
                     : UserId;
-                identity.AddClaim(new Claim("sub", userId));
+                if (userId != NoUser)
+                {
+                    identity.AddClaim(new Claim("sub", userId));
+                }
+
+                if (userId == OrderManager)
+                {
+                    identity.AddClaim(new Claim(ClaimTypes.Role, "order-manager"));
+                }
+
                 identity.AddClaim(new Claim("unique_name", userId));
                 identity.AddClaim(new Claim(ClaimTypes.Name, userId));
-                context.User.AddIdentity(identity);
+                context.User = new ClaimsPrincipal(identity);
                 await nextMiddleware(context);
             });
             next(app);
