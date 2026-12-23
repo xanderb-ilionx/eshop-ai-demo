@@ -187,6 +187,31 @@ public sealed class DeliveryInstructionTests(PostgresFixture postgres)
     }
 
     [Fact]
+    public async Task Rolling_back_the_migration_refuses_while_an_instruction_is_stored()
+    {
+        var connectionString = $"{postgres.ConnectionString};Database=di_rollback_with_instruction";
+        var options = new DbContextOptionsBuilder<OrderingContext>().UseNpgsql(connectionString).Options;
+        await using var context = new OrderingContext(options);
+        await context.Database.MigrateAsync(TestContext.Current.CancellationToken);
+        await context.Database.ExecuteSqlRawAsync("""
+            INSERT INTO ordering.buyers ("Id", "IdentityGuid", "Name") VALUES (8, 'rollback-buyer', 'carol');
+            INSERT INTO ordering.orders ("Id", "Address_Street", "Address_City", "Address_State", "Address_Country", "Address_ZipCode",
+                "OrderStatus", "Description", "BuyerId", "OrderDate", "DeliveryInstruction")
+            VALUES (80, 'Neude 2', 'Utrecht', 'Utrecht', 'NL', '3512 AE', 'Submitted', 'Submitted', 8, '2025-03-01T10:00:00Z', 'Key is under the mat');
+            """, TestContext.Current.CancellationToken);
+        var migrations = context.Database.GetMigrations().ToList();
+        var previous = migrations[migrations.IndexOf(migrations.Single(m => m.EndsWith("_AddOrderDeliveryInstruction", StringComparison.Ordinal))) - 1];
+
+        await Assert.ThrowsAnyAsync<Exception>(() => context.GetService<IMigrator>().MigrateAsync(previous, TestContext.Current.CancellationToken));
+
+        await using var after = new OrderingContext(options);
+        Assert.Empty(await after.Database.GetPendingMigrationsAsync(TestContext.Current.CancellationToken));
+        var stored = await after.Database.SqlQueryRaw<string>("""SELECT "DeliveryInstruction" AS "Value" FROM ordering.orders WHERE "Id" = 80""")
+            .SingleAsync(TestContext.Current.CancellationToken);
+        Assert.Equal("Key is under the mat", stored);
+    }
+
+    [Fact]
     public void The_migration_only_adds_a_nullable_column_of_at_most_200_characters()
     {
         var type = typeof(OrderingContext).Assembly.GetType("Ordering.Infrastructure.Migrations.AddOrderDeliveryInstruction");

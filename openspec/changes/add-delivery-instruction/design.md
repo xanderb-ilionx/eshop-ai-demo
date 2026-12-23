@@ -24,4 +24,4 @@
 
 | Operation | Authorized | Note |
 | --- | --- | --- |
-| `Down` of migration `AddOrderDeliveryInstruction` drops the `DeliveryInstruction` column, and with it every stored instruction | no | Found during the work. Only runs on a rollback of the migration; nothing in this change runs it. |
+| `Down` of migration `AddOrderDeliveryInstruction` drops the `DeliveryInstruction` column, and with it every stored instruction | no | Found during the work. Safe default: `Down` refuses (raises an error) while any order holds an instruction, so it only drops an empty column. |

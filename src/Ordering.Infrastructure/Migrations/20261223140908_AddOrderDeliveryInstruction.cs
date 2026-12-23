@@ -22,6 +22,15 @@ public partial class AddOrderDeliveryInstruction : Migration
     /// <inheritdoc />
     protected override void Down(MigrationBuilder migrationBuilder)
     {
+        // Dropping the column would delete the customers' instructions, which is not authorized: refuse while any is stored.
+        migrationBuilder.Sql("""
+            DO $$
+            BEGIN
+                IF EXISTS (SELECT 1 FROM ordering.orders WHERE "DeliveryInstruction" IS NOT NULL) THEN
+                    RAISE EXCEPTION 'Rollback refused: orders still hold a delivery instruction.';
+                END IF;
+            END $$;
+            """);
         migrationBuilder.DropColumn(
             name: "DeliveryInstruction",
             schema: "ordering",
