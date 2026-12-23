@@ -19,7 +19,8 @@
         {
             return new List<ApiScope>
             {
-                new ApiScope("orders", "Orders Service"),
+                // Only an access token for orders carries the roles of the user; see ProfileService.
+                new ApiScope("orders", "Orders Service", [JwtClaimTypes.Role]),
                 new ApiScope("basket", "Basket Service"),
                 new ApiScope("webhooks", "Webhooks registration Service"),
             };
