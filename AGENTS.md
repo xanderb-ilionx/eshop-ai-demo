@@ -15,6 +15,7 @@ upstream code we do not change unless a task says so. Team conventions and facts
 | Unit tests (MSTest, NSubstitute) | `tests/Ordering.UnitTests/` |
 | API tests (xUnit v3, Aspire, needs Docker) | `tests/Ordering.FunctionalTests/` |
 | Golden master: recorded API responses and integration events per scenario | `tests/Ordering.GoldenMaster/` |
+| Who gets which role in the access token (xUnit v3, needs Docker) | `tests/Identity.FunctionalTests/`, `openspec/specs/identity/` |
 | Architecture rules (layers, who may use the event bus) | `tests/Ordering.ArchTests/` |
 | Spec of current behaviour; proposed changes with tasks | `openspec/specs/ordering/`, `openspec/changes/` |
 | Local orchestration (Postgres, RabbitMQ, all services) | `src/eShop.AppHost/` |

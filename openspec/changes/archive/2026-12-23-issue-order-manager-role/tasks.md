@@ -5,7 +5,7 @@ The criteria are the contract; the user approved them on 2026-12-23. Tests on Id
 
 ## 1. Identity
 
-- [ ] 1.1 Issue the role `order-manager` to the order manager
+- [x] 1.1 Issue the role `order-manager` to the order manager
   - **AC-1.1.1** GIVEN a user with the role WHEN they sign in and get a token with the scope `orders` THEN the access token has
     exactly one claim `role: order-manager`
   - **AC-1.1.2** GIVEN alice or bob WHEN they sign in with the scope `orders` THEN the access token has no `role` claim
