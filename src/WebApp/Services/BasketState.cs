@@ -100,7 +100,7 @@ public class BasketState(
             PaymentToken: "pm_sample_visa",
             Buyer: buyerId,
             Items: [.. orderItems],
-            DeliveryInstruction: string.IsNullOrWhiteSpace(checkoutInfo.DeliveryInstruction) ? null : checkoutInfo.DeliveryInstruction);
+            DeliveryInstruction: checkoutInfo.DeliveryInstruction);
         await orderingService.CreateOrder(request, checkoutInfo.RequestId);
         await DeleteBasketAsync();
     }

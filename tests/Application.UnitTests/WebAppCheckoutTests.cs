@@ -54,6 +54,34 @@ public class WebAppCheckoutTests
         Assert.IsEmpty(Validate(ValidCheckoutInfo(new string('a', 200))));
     }
 
+    // A browser submits a line break in a form as CR LF.
+    [TestMethod]
+    [DataRow("Ring twice\r\nThen try number 12", "Ring twice\nThen try number 12")]
+    [DataRow("  Ring twice  ", "Ring twice")]
+    public async Task CheckoutKeepsLineBreaksAndRemovesSurroundingWhitespace(string entered, string sent)
+    {
+        var ordering = new CapturingHandler();
+        var basketState = CreateBasketState(ordering);
+
+        await basketState.CheckoutAsync(ValidCheckoutInfo(entered));
+
+        Assert.AreEqual(sent, ordering.DeliveryInstruction().GetString());
+    }
+
+    [TestMethod]
+    public void WhitespaceAroundTheInstructionDoesNotCount()
+    {
+        Assert.IsEmpty(Validate(ValidCheckoutInfo("  Ring twice  " + new string(' ', 195))));
+    }
+
+    [TestMethod]
+    [DataRow(199, 0)]
+    [DataRow(200, 1)]
+    public void ALineBreakCountsAsOneCharacter(int otherCharacters, int errors)
+    {
+        Assert.HasCount(errors, Validate(ValidCheckoutInfo("a\r\n" + new string('b', otherCharacters - 1))));
+    }
+
     private static List<ValidationResult> Validate(BasketCheckoutInfo info)
     {
         var results = new List<ValidationResult>();

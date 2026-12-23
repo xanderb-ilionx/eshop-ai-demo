@@ -52,7 +52,7 @@
                 <div>
                     <label>
                         Delivery instruction
-                        <InputText @bind-Value="@Info.DeliveryInstruction" />
+                        <InputTextArea @bind-Value="@Info.DeliveryInstruction" rows="3" />
                         <ValidationMessage For="@(() => Info.DeliveryInstruction)" />
                     </label>
                 </div>

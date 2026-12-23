@@ -50,3 +50,7 @@ the golden master; a person accepts the new snapshots.
     placed with no instruction
   - **AC-2.1.3** GIVEN the checkout page WHEN the customer enters 201 characters THEN the page shows a validation message
     on the field and does not send the order
+  - **AC-2.1.4** GIVEN the checkout page WHEN the customer enters "Ring twice", a line break and "Then try number 12" and
+    places the order THEN Ordering stores the order with both lines, and the line break counts as one character
+  - **AC-2.1.5** GIVEN the checkout page WHEN the customer enters "  Ring twice  " followed by 195 spaces and places the
+    order THEN Ordering stores the order with instruction "Ring twice"
