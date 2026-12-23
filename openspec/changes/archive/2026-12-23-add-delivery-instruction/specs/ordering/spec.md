@@ -19,6 +19,12 @@ SHALL answer 404 to any other signed-in buyer, as it does for an order that does
 - WHEN buyer B sends `GET /api/orders/{orderId}`
 - THEN the response is 404 and the body contains none of the order's details
 
+#### Scenario: Order that does not exist
+
+- GIVEN no order with id 999999
+- WHEN a buyer sends `GET /api/orders/999999`
+- THEN the response is 404
+
 ### Requirement: Delivery instruction
 
 The system SHALL accept an optional delivery instruction of at most 200 characters, after removing leading and trailing
