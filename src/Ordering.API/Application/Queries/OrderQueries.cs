@@ -35,6 +35,13 @@ public class OrderQueries(OrderingContext context)
         };
     }
 
+    public async Task<bool> IsBuyerOfOrderAsync(int id, string userId)
+    {
+        // Without this check, a user without an id would match an order that has no buyer.
+        return !string.IsNullOrEmpty(userId)
+            && await context.Orders.AnyAsync(o => o.Id == id && o.Buyer.IdentityGuid == userId);
+    }
+
     public async Task<IEnumerable<OrderSummary>> GetOrdersFromUserAsync(string userId)
     {
         return await context.Orders

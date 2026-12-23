@@ -22,6 +22,8 @@ public sealed class Scenario(OrderingApp app)
 
     public Task<JsonNode?> PutAsync(string step, string path, object body) => SendAsync(step, HttpMethod.Put, path, body);
 
+    public Task<JsonNode?> PutAsUserAsync(string step, string path, object body, string userId) => SendAsync(step, HttpMethod.Put, path, body, userId);
+
     public async Task DeliverAsync<TEvent>(string step, TEvent @event) where TEvent : IntegrationEvent
     {
         await app.DeliverAsync(@event);

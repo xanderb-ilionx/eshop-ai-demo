@@ -166,8 +166,30 @@
     ]
   },
   {
+    "step": "another buyer cancels the order",
+    "request": "PUT /api/orders/cancel",
+    "signedInAs": "another-buyer",
+    "requestBody": {
+      "orderNumber": 1
+    },
+    "status": 404,
+    "response": null,
+    "published": []
+  },
+  {
+    "step": "the buyer ships the order",
+    "request": "PUT /api/orders/ship",
+    "requestBody": {
+      "orderNumber": 1
+    },
+    "status": 403,
+    "response": null,
+    "published": []
+  },
+  {
     "step": "ship the order",
     "request": "PUT /api/orders/ship",
+    "signedInAs": "order-manager-1",
     "requestBody": {
       "orderNumber": 1
     },

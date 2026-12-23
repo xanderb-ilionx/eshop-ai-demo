@@ -21,7 +21,9 @@ public sealed class OrderFlowTests(PostgresFixture postgres)
         await scenario.DeliverAsync("grace period ends", new GracePeriodConfirmedIntegrationEvent(1));
         await scenario.DeliverAsync("stock is confirmed", new OrderStockConfirmedIntegrationEvent(1));
         await scenario.DeliverAsync("payment succeeds", new OrderPaymentSucceededIntegrationEvent(1));
-        await scenario.PutAsync("ship the order", "/api/orders/ship", new ShipOrderCommand(1));
+        await scenario.PutAsUserAsync("another buyer cancels the order", "/api/orders/cancel", new CancelOrderCommand(1), "another-buyer");
+        await scenario.PutAsync("the buyer ships the order", "/api/orders/ship", new ShipOrderCommand(1));
+        await scenario.PutAsUserAsync("ship the order", "/api/orders/ship", new ShipOrderCommand(1), OrderingApp.OrderManager);
         await scenario.GetAsync("get the order", "/api/orders/1");
         await scenario.GetAsUserAsync("another buyer gets the order", "/api/orders/1", "another-buyer");
 
@@ -71,7 +73,7 @@ public sealed class OrderFlowTests(PostgresFixture postgres)
         await scenario.DeliverAsync("stock of order 2 is confirmed", new OrderStockConfirmedIntegrationEvent(2));
         await scenario.DeliverAsync("payment of order 2 succeeds", new OrderPaymentSucceededIntegrationEvent(2));
         await scenario.PutAsync("cancel order 2 after payment", "/api/orders/cancel", new CancelOrderCommand(2));
-        await scenario.PutAsync("ship order 2", "/api/orders/ship", new ShipOrderCommand(2));
+        await scenario.PutAsUserAsync("ship order 2", "/api/orders/ship", new ShipOrderCommand(2), OrderingApp.OrderManager);
         await scenario.PutAsync("cancel order 2 after shipping", "/api/orders/cancel", new CancelOrderCommand(2));
         await scenario.GetAsync("list my orders", "/api/orders");
 

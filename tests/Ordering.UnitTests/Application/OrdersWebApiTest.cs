@@ -19,6 +19,8 @@ public class OrdersWebApiTest
         _orderQueriesMock = Substitute.For<IOrderQueries>();
         _identityServiceMock = Substitute.For<IIdentityService>();
         _loggerMock = Substitute.For<ILogger<OrderServices>>();
+        _identityServiceMock.GetUserIdentity().Returns("buyer-a");
+        _orderQueriesMock.IsBuyerOfOrderAsync(1, "buyer-a").Returns(true);
     }
 
     [TestMethod]
@@ -164,4 +166,50 @@ public class OrdersWebApiTest
         var problem = Assert.IsInstanceOfType<ProblemHttpResult>(result.Result);
         Assert.AreEqual(500, problem.StatusCode);
     }
+
+    [TestMethod]
+    public async Task Cancel_order_of_another_buyer_is_not_found_and_sends_no_command()
+    {
+        _identityServiceMock.GetUserIdentity().Returns("buyer-b");
+        var services = new OrderServices(_mediatorMock, _orderQueriesMock, _identityServiceMock, _loggerMock);
+
+        var result = await OrdersApi.CancelOrderAsync(Guid.NewGuid(), new CancelOrderCommand(1), services);
+
+        Assert.IsInstanceOfType<NotFound>(result.Result);
+        Assert.IsEmpty(_mediatorMock.ReceivedCalls());
+    }
+
+    [TestMethod]
+    [DataRow("buyer-a", "buyer-b")]
+    [DataRow("buyer-a", "BUYER-A")]
+    [DataRow(null, "buyer-b")]
+    [DataRow(null, null)]
+    public async Task Create_order_for_anybody_but_the_signed_in_buyer_is_refused_and_sends_no_command(string signedIn, string userId)
+    {
+        _identityServiceMock.GetUserIdentity().Returns(signedIn);
+        var services = new OrderServices(_mediatorMock, _orderQueriesMock, _identityServiceMock, _loggerMock);
+
+        var result = await OrdersApi.CreateOrderAsync(Guid.NewGuid(), NewOrder(userId), services);
+
+        Assert.IsInstanceOfType<BadRequest<string>>(result.Result);
+        Assert.IsEmpty(_mediatorMock.ReceivedCalls());
+    }
+
+    [TestMethod]
+    [DataRow("buyer-a")]
+    [DataRow("")]
+    [DataRow(null)]
+    public async Task Create_order_is_sent_for_the_signed_in_buyer(string userId)
+    {
+        var services = new OrderServices(_mediatorMock, _orderQueriesMock, _identityServiceMock, _loggerMock);
+
+        var result = await OrdersApi.CreateOrderAsync(Guid.NewGuid(), NewOrder(userId), services);
+
+        Assert.IsInstanceOfType<Ok>(result.Result);
+        await _mediatorMock.Received(1).Send(
+            Arg.Is<IdentifiedCommand<CreateOrderCommand, bool>>(c => c.Command.UserId == "buyer-a"), Arg.Any<CancellationToken>());
+    }
+
+    private static CreateOrderRequest NewOrder(string userId) =>
+        new(userId, "alice", "Utrecht", "Oudegracht 1", "Utrecht", "NL", "3511 AA", "pm_test_123", "alice", []);
 }
