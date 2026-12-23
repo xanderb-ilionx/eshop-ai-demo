@@ -23,6 +23,7 @@ public sealed class OrderFlowTests(PostgresFixture postgres)
         await scenario.DeliverAsync("payment succeeds", new OrderPaymentSucceededIntegrationEvent(1));
         await scenario.PutAsync("ship the order", "/api/orders/ship", new ShipOrderCommand(1));
         await scenario.GetAsync("get the order", "/api/orders/1");
+        await scenario.GetAsUserAsync("another buyer gets the order", "/api/orders/1", "another-buyer");
 
         scenario.Verify();
     }

@@ -5,7 +5,7 @@ the golden master; a person accepts the new snapshots.
 
 ## 1. Ordering
 
-- [ ] 1.1 Return the details of an order only to its buyer
+- [x] 1.1 Return the details of an order only to its buyer
   - **AC-1.1.1** GIVEN an order placed by buyer A WHEN buyer A sends `GET /api/orders/{orderId}` THEN the response is 200
     with the order details
   - **AC-1.1.2** GIVEN an order placed by buyer A WHEN buyer B sends `GET /api/orders/{orderId}` THEN the response is 404

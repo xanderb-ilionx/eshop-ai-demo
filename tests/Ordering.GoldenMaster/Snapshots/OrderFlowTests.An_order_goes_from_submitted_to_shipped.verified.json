@@ -218,5 +218,14 @@
       "total": 56.95
     },
     "published": []
+  },
+  {
+    "step": "another buyer gets the order",
+    "request": "GET /api/orders/1",
+    "signedInAs": "another-buyer",
+    "requestBody": null,
+    "status": 404,
+    "response": null,
+    "published": []
   }
 ]

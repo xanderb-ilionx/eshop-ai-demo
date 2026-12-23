@@ -19,6 +19,9 @@ public sealed class OrderingApp(string connectionString) : WebApplicationFactory
 {
     public const string UserId = "9e3163b9-1ae6-4652-9dc6-7898ab7b7a00";
 
+    // A request with this header is signed in as that user instead of UserId.
+    public const string UserHeader = "x-test-user";
+
     public RecordingEventBus Events { get; } = new();
 
     protected override IHost CreateHost(IHostBuilder builder)
@@ -71,9 +74,12 @@ public sealed class OrderingApp(string connectionString) : WebApplicationFactory
             app.Use(async (context, nextMiddleware) =>
             {
                 var identity = new ClaimsIdentity("golden-master");
-                identity.AddClaim(new Claim("sub", UserId));
-                identity.AddClaim(new Claim("unique_name", UserId));
-                identity.AddClaim(new Claim(ClaimTypes.Name, UserId));
+                var userId = context.Request.Headers.TryGetValue(UserHeader, out var user) && !string.IsNullOrEmpty(user)
+                    ? user.ToString()
+                    : UserId;
+                identity.AddClaim(new Claim("sub", userId));
+                identity.AddClaim(new Claim("unique_name", userId));
+                identity.AddClaim(new Claim(ClaimTypes.Name, userId));
                 context.User.AddIdentity(identity);
                 await nextMiddleware(context);
             });
